@@ -2,17 +2,17 @@
 
 [Illustrated PDF](opengl-preview.pdf) · [AsciiDoc source](paper/src/main/asciidoc/opengl.adoc)
 
-## Chapter 1 – Introduction
+## Chapter 2 – Vertex buffers and the VAO
 
 From the repository root, build and run this chapter on Linux.
 
 ```sh
 cmake -S example -B build
 cmake --build build
-./build/triangle
+./build/triangle --rectangle
 ```
 
-Hold Space for wireframe. Press Escape to quit.
+Hold Space to see the shared edge. Press Escape to quit.
 
 ## Chapter checkpoints
 
@@ -21,6 +21,7 @@ Each commit includes the guide, PDF and programs up to that chapter. To revisit 
 | Tag | Chapter | Run after building | Try it |
 | --- | --- | --- | --- |
 | `chapter-1` | [Introduction](paper/src/main/asciidoc/chapters/01-introduction.adoc) | `./build/triangle` | Hold Space for wireframe. |
+| `chapter-2` | [Vertex buffers and the VAO](paper/src/main/asciidoc/chapters/02-buffers.adoc) | `./build/triangle --rectangle` | Hold Space to see the shared edge. |
 
 ## Dependencies
 
@@ -35,7 +36,7 @@ You can also build the example and the PDF directly with the flake.
 
 ```sh
 nix build
-./result/bin/triangle
+./result/bin/triangle --rectangle
 nix build .#paper -o result-paper
 ```
 

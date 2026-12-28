@@ -3,6 +3,7 @@
 #include <GLFW/glfw3.h>
 
 #include <iostream>
+#include <string_view>
 
 constexpr char vertexSource[] = R"(
 // tag::vertex[]
@@ -57,10 +58,12 @@ GLuint makeProgram() {
         return 0;
     }
 
+    // tag::link[]
     GLuint program = glCreateProgram();
     glAttachShader(program, vertex);
     glAttachShader(program, fragment);
     glLinkProgram(program);
+    // end::link[]
     glDeleteShader(vertex);
     glDeleteShader(fragment);
 
@@ -80,7 +83,13 @@ void resize(GLFWwindow*, int width, int height) {
     glViewport(0, 0, width, height);
 }
 
-int main() {
+int main(int argc, char** argv) {
+    const bool rectangle = argc == 2 && std::string_view(argv[1]) == "--rectangle";
+    if (argc > 1 && !rectangle) {
+        std::cerr << "Usage: triangle [--rectangle]\n";
+        return 1;
+    }
+
     glfwSetErrorCallback([](int, const char* message) {
         std::cerr << "GLFW: " << message << '\n';
     });
@@ -92,7 +101,7 @@ int main() {
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
     GLFWwindow* window = glfwCreateWindow(
-        800, 600, "First triangle", nullptr, nullptr);
+        800, 600, rectangle ? "Indexed rectangle" : "First triangle", nullptr, nullptr);
     if (!window) {
         glfwTerminate();
         return 1;
@@ -129,9 +138,34 @@ int main() {
     glBindVertexArray(vao);
     glGenBuffers(1, &vbo);
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices),
-                 vertices, GL_STATIC_DRAW);
     // end::upload[]
+
+    // tag::index-id[]
+    GLuint ebo = 0;
+    // end::index-id[]
+    if (rectangle) {
+        // Bottom left, bottom right, top right, top left.
+        const float corners[] = {
+            -0.75f, -0.60f,    1.00f, 0.22f, 0.30f,
+             0.75f, -0.60f,    0.10f, 0.75f, 1.00f,
+             0.75f,  0.60f,    1.00f, 0.85f, 0.15f,
+            -0.75f,  0.60f,    0.20f, 0.90f, 0.55f
+        };
+        glBufferData(GL_ARRAY_BUFFER, sizeof(corners), corners, GL_STATIC_DRAW);
+
+        // tag::indices[]
+        const GLuint indices[] = {0, 1, 2, 0, 2, 3};
+        glGenBuffers(1, &ebo);
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices),
+                     indices, GL_STATIC_DRAW);
+        // end::indices[]
+    } else {
+        // tag::triangle-upload[]
+        glBufferData(GL_ARRAY_BUFFER, sizeof(vertices),
+                     vertices, GL_STATIC_DRAW);
+        // end::triangle-upload[]
+    }
 
     // tag::layout[]
     const GLsizei stride = 5 * sizeof(float);
@@ -151,17 +185,24 @@ int main() {
             glfwSetWindowShouldClose(window, GLFW_TRUE);
 
         bool edges = glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS;
-        glPolygonMode(GL_FRONT_AND_BACK, edges ? GL_LINE : GL_FILL);
+        glPolygonMode(GL_FRONT_AND_BACK, edges ? GL_LINE : GL_FILL); //https://docs.gl/gl3/glPolygonMode
 
+        // tag::draw[]
         glClear(GL_COLOR_BUFFER_BIT);
         glUseProgram(program);
         glBindVertexArray(vao);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+        if (rectangle) {
+            glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
+        } else {
+            glDrawArrays(GL_TRIANGLES, 0, 3);
+        }
         glfwSwapBuffers(window);
+        // end::draw[]
     }
     // end::loop[]
 
     glDeleteVertexArrays(1, &vao);
+    glDeleteBuffers(1, &ebo);
     glDeleteBuffers(1, &vbo);
     glDeleteProgram(program);
     glfwDestroyWindow(window);

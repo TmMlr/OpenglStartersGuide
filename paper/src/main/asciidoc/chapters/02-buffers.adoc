@@ -1,0 +1,84 @@
+== Vertex buffers and the VAO
+
+The `vertices` array in `main.cpp` describes the triangle in three rows.
+OpenGL receives all 15 numbers in sequence.
+We need to tell it where each vertex begins and which numbers describe its position and colour.
+
+[source,cpp]
+----
+include::{example-source}[tag=vertices,indent=0]
+----
+
+=== Reading one vertex
+
+The first row starts with `-0.75f` and `-0.60f`.
+These are the x and y coordinates of the pink corner on the grid.
+
+The remaining values give the amounts of red, green and blue.
+Each channel ranges from 0 to 1.
+
+=== Uploading the data
+
+A buffer is a block of memory managed by OpenGL.
+We use a vertex buffer object (VBO) to store the numbers and a vertex array object (VAO) to describe how to read them.
+
+[source,cpp]
+----
+include::{example-source}[tag=upload,indent=0]
+include::{example-source}[tag=triangle-upload,indent=0]
+----
+
+The two `glGen` calls give us numeric IDs.
+Binding an object selects it for the calls that follow.
+Here, `glBindBuffer` selects our VBO as the destination for `glBufferData`.
+
+Each `float` takes four bytes, so `sizeof(vertices)` gives us 60 bytes.
+`glBufferData` copies all 60 bytes into the VBO.
+`GL_STATIC_DRAW` tells the driver we expect to upload the data once and reuse it across many frames.
+
+<<<
+
+=== Mapping vertex data to shader inputs
+
+Position and colour are shader inputs called attributes.
+Each `glVertexAttribPointer` call records the selected VBO and the layout of one attribute in the VAO.
+
+[source,cpp]
+----
+include::{example-source}[tag=layout,indent=0]
+----
+
+Location 0 reads two floats for position and location 1 reads three for colour.
+`GL_FLOAT` specifies the data type.
+`glEnableVertexAttribArray` switches on each input.
+
+=== Stride and offset
+
+The stride is the distance to the same attribute in the next vertex, here five floats or 20 bytes.
+
+The offset is the starting point of an attribute.
+Position starts at byte 0, written as `nullptr`.
+Colour skips the first two floats and starts at byte 8.
+
+[cols="2,1,1,1",options="header"]
+|===
+|Start in the VBO |Pink |Blue |Gold
+|Position |Byte 0 |Byte 20 |Byte 40
+|Colour |Byte 8 |Byte 28 |Byte 48
+|===
+
+=== Reusing vertices with an EBO
+
+Run `./build/triangle --rectangle` to draw two triangles sharing an edge.
+The VBO now holds four corners, numbered counterclockwise from the bottom left.
+An element buffer object (EBO) stores the order in which to use them.
+
+[source,cpp]
+----
+include::{example-source}[tag=index-id,indent=0]
+include::{example-source}[tag=indices,indent=0]
+----
+
+The VAO remembers the bound EBO.
+The first triangle uses corners `0, 1, 2` and the second uses `0, 2, 3`.
+Hold Space to see their shared diagonal from corner 0 to corner 2.

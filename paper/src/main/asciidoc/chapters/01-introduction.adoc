@@ -37,6 +37,15 @@ The `-S` option points CMake to the source code and `-B` selects the build folde
 The last line launches `triangle`, built from `example/main.cpp`.
 Hold Space to see the edges and press Escape to quit.
 
+=== Choosing an example
+
+Run the same executable with `--rectangle` to draw two triangles sharing an edge.
+
+[listing]
+----
+./build/triangle --rectangle       # Two triangles forming a rectangle
+----
+
 After editing the code, repeat `cmake --build build` and run your example again.
 
 <<<

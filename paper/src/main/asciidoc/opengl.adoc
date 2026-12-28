@@ -15,3 +15,5 @@ Timon Müller
 :example-source: {docdir}/../../../../example/main.cpp
 
 include::chapters/01-introduction.adoc[]
+
+include::chapters/02-buffers.adoc[]
