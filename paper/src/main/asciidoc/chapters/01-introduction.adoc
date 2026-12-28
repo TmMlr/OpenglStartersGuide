@@ -1,0 +1,85 @@
+== Introduction
+
+OpenGL (Open Graphics Library) defines commands for drawing 2D and 3D graphics.
+The graphics driver translates them into instructions for the graphics processor (GPU).
+Turning data into an image is called rendering.
+
+=== Tools and libraries
+
+The examples use C++17 and OpenGL 3.3.
+*GLFW* opens a window and creates an OpenGL context, which stores drawing settings such as the background colour.
+
+On *Windows*, a loader such as *GLAD* finds OpenGL functions.
+This project uses *Linux* and links directly to the system OpenGL library.
+
+=== Build and run the first triangle
+
+Open a terminal in the project folder containing `example/`.
+With Nix, run `nix develop`.
+On Debian or Ubuntu without Nix, install the dependencies once with
+
+[listing]
+----
+sudo apt install build-essential cmake libglfw3-dev libgl-dev
+----
+
+Then run these commands from the same folder.
+
+[listing]
+----
+cmake -S example -B build
+cmake --build build
+./build/triangle
+----
+
+The `-S` option points CMake to the source code and `-B` selects the build folder.
+`--build` compiles the program.
+The last line launches `triangle`, built from `example/main.cpp`.
+Hold Space to see the edges and press Escape to quit.
+
+After editing the code, repeat `cmake --build build` and run your example again.
+
+<<<
+
+=== From vertex data to a triangle
+
+A vertex is a point that helps define a shape.
+In `main.cpp`, each row of `vertices` gives one corner's position (x, y) and colour (red, green, blue).
+
+The rendering pipeline turns vertices into an image.
+Shaders are small GPU programs written in OpenGL Shading Language (GLSL).
+This guide focuses only on vertex and fragment shaders.
+
+[.text-center]
+[small]#Vertex data → Vertex shader → Geometry shader (optional) → Rasterisation → Fragment shader → Framebuffer#
+
+The vertex shader places each corner.
+The optional geometry shader works on whole shapes and can split one triangle into several.
+We skip it here.
+Rasterisation finds the pixels the triangle covers.
+The fragment shader supplies their colours and the framebuffer stores the image.
+
+=== Placing the triangle on a grid
+
+Our triangle uses normalised device coordinates (NDC).
+Both axes run from −1 to +1 and meet at the centre, called the origin `(0, 0)`.
+Moving right increases x and moving up increases y.
+
+[cols="5,6",frame=none,grid=none]
+|===
+.^a|image::triangle.png[Gold at the top and pink and blue at the base of a triangle on a navy background,pdfwidth=100%]
+.^a|image::triangle-grid.svg[Triangle with a horizontal base below the origin and a gold tip on the positive y-axis,pdfwidth=100%]
+|===
+
+The pink corner `(-0.75, -0.60)` and the blue corner `(0.75, -0.60)` share the same y value, so the base is horizontal.
+The gold corner `(0, 0.75)` is directly above the centre.
+
+OpenGL interpolates the colours. Halfway along the base, pink and blue contribute equally.
+
+=== From coordinates to pixels
+
+`glViewport` sets the drawing area, here the whole window.
+In an 800 × 600 viewport, the centre is at `(400, 300)` pixels from the bottom left.
+The gold corner is at `(400, 525)`.
+
+Resizing changes the pixel positions but the grid still runs from −1 to +1.

@@ -1,0 +1,5 @@
+/build/
+/result
+/result-paper
+/paper/target/
+.DS_Store

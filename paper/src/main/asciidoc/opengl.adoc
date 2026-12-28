@@ -1,0 +1,17 @@
+= A Starter's Guide to OpenGL
+Timon Müller
+:doctype: book
+:toc:
+:toc-title: Contents
+:toclevels: 2
+:sectnums:
+:sectnumlevels: 2
+:chapter-signifier!:
+:pdf-theme: spengergasse
+:pdf-themesdir: {docdir}/../themes/pdf
+:pdf-fontsdir: {docdir}/../fonts
+:imagesdir: {docdir}/../images
+:source-highlighter: coderay
+:example-source: {docdir}/../../../../example/main.cpp
+
+include::chapters/01-introduction.adoc[]
