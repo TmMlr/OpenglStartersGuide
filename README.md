@@ -2,17 +2,17 @@
 
 [Illustrated PDF](opengl-preview.pdf) · [AsciiDoc source](paper/src/main/asciidoc/opengl.adoc)
 
-## Chapter 2 – Vertex buffers and the VAO
+## Chapter 3 – Shaders and uniforms
 
 From the repository root, build and run this chapter on Linux.
 
 ```sh
 cmake -S example -B build
 cmake --build build
-./build/triangle --rectangle
+./build/triangle-raii
 ```
 
-Hold Space to see the shared edge. Press Escape to quit.
+Hold B to dim the colours. Press Escape to quit.
 
 ## Chapter checkpoints
 
@@ -22,6 +22,7 @@ Each commit includes the guide, PDF and programs up to that chapter. To revisit 
 | --- | --- | --- | --- |
 | `chapter-1` | [Introduction](paper/src/main/asciidoc/chapters/01-introduction.adoc) | `./build/triangle` | Hold Space for wireframe. |
 | `chapter-2` | [Vertex buffers and the VAO](paper/src/main/asciidoc/chapters/02-buffers.adoc) | `./build/triangle --rectangle` | Hold Space to see the shared edge. |
+| `chapter-3` | [Shaders and uniforms](paper/src/main/asciidoc/chapters/03-shaders.adoc) | `./build/triangle-raii` | Hold B to dim the colours. |
 
 ## Dependencies
 
@@ -32,15 +33,34 @@ The example uses Linux OpenGL headers and direct linking. On Debian or Ubuntu, i
 
 Run `nix develop` from the repository root to get the C++ toolchain, CMake, GLFW, OpenGL development files, Asciidoctor PDF, CodeRay and a JDK. The flake pins Nixpkgs for x86-64 and ARM64 Linux. With flakes disabled, `nix-shell` uses your local Nixpkgs.
 
-You can also build the example and the PDF directly with the flake.
+You can also build both examples and the PDF directly with the flake.
 
 ```sh
 nix build
-./result/bin/triangle --rectangle
+./result/bin/triangle-raii
 nix build .#paper -o result-paper
 ```
 
 The paper build writes `result-paper/opengl.pdf`. It uses Asciidoctor PDF directly and needs no Maven downloads.
+
+## From the first triangle to RAII
+
+Start with [the single-file example](example/main.cpp) to follow the paper. Then compare its render loop with [the object-oriented version](example/raii/main.cpp). Both programs accept `--rectangle`. Hold Space for wireframe or press Escape to quit.
+
+```sh
+./build/triangle-raii
+./build/triangle-raii --rectangle
+```
+
+Hold **B** in any of these modes to halve the RGB values.
+
+In [example/raii](example/raii), each object acquires its resources in its constructor and releases them in its destructor. This is called Resource Acquisition Is Initialization (RAII).
+
+- [Glfw and Window](example/raii/window.cpp) manage GLFW, the window and its OpenGL context.
+- [ShaderProgram](example/raii/shader_program.cpp) compiles and links the [GLSL sources](example/raii/shaders.hpp).
+- [Mesh](example/raii/mesh.cpp) owns the VAO, VBO and optional EBO. Each vertex stores a 3D position, a colour and two texture coordinates.
+
+C++ destroys local objects in reverse order. In `run()`, the mesh and shader program release their resources while the window's context is still active, even if an exception interrupts the example.
 
 ## Build the paper
 

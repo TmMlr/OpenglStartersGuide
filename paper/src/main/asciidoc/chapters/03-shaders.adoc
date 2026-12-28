@@ -1,0 +1,136 @@
+== Shaders and uniforms
+
+=== Reading a GLSL shader
+
+[source]
+----
+include::{example-source}[tag=vertex]
+----
+
+GLSL syntax is very similar to C.
+Execution starts in `main`.
+Braces group statements and semicolons end assignments.
+`#version 330 core` selects GLSL 3.30 for OpenGL 3.3.
+
+Above `main`, `in` declares inputs and `out` declares outputs.
+`layout` connects each input to its location in the VAO.
+A `vec2` holds two numbers and a `vec3` holds three.
+
+A missing semicolon causes a compile error.
+If the two shaders declare different types for `tint`, linking can fail.
+In either case, our program prints the driver's message in the terminal.
+
+=== Following the gold corner
+
+The vertex shader runs once for each of our three vertices.
+For the gold corner, location 0 reads `(0.00, 0.75)` at byte 40 in the VBO.
+Location 1 reads `(1.00, 0.85, 0.15)` at byte 48.
+
+The shader sets depth z to 0 and w to 1 in `gl_Position`.
+OpenGL divides x, y and z by w to get normalised device coordinates.
+Here, dividing by 1 leaves x and y unchanged.
+
+=== Rasterisation and colour interpolation
+
+OpenGL assembles the triangle and determines which pixels it covers.
+This step, called rasterisation, produces fragments, each a potential update to a pixel.
+
+[source]
+----
+include::{example-source}[tag=fragment]
+----
+
+The vertex shader outputs `tint` once per corner.
+The fragment shader receives the interpolated `tint` for each fragment and adds an alpha value of one for full opacity.
+
+<<<
+
+=== Compiling and linking the shaders
+
+In `main.cpp`, `vertexSource` and `fragmentSource` hold the GLSL code as text.
+When the program starts, `makeProgram` asks the graphics driver to compile the vertex and fragment shaders separately.
+Each successful call to our `compile` function returns a shader ID.
+
+[source,cpp]
+----
+include::{example-source}[tag=link,indent=0]
+----
+
+`glCreateProgram` creates an empty program.
+We attach the two compiled shaders and link them.
+The linker checks that the stages agree on the data they exchange.
+For example, both shaders declare `tint` as a `vec3`.
+
+=== Drawing a frame
+
+Each pass through the render loop draws a complete image, or frame.
+
+[source,cpp]
+----
+include::{example-source}[tag=draw,indent=0]
+----
+
+`glClear` fills the colour buffer with the background colour.
+`glUseProgram` selects the shaders and `glBindVertexArray` selects the vertex layout.
+
+For the triangle, `glDrawArrays` reads three consecutive vertices starting at vertex 0.
+For the rectangle, `glDrawElements` reads six indices from the EBO.
+`GL_UNSIGNED_INT` matches the type of the indices, and `nullptr` starts at byte 0.
+Both shapes use the same shaders.
+
+`glfwSwapBuffers` displays the completed frame.
+
+I recommend using https://docs.gl/[docs.gl] to look up the OpenGL functions in this guide.
+Search for a function such as `glDrawArrays` to see its parameters and possible errors.
+
+<<<
+
+=== Uniforms
+
+Run `./build/triangle-raii` and hold B to dim the triangle.
+Release B to restore its colours.
+
+In `example/raii`, `Mesh` owns the buffers and `ShaderProgram` owns the linked program.
+Each object's constructor creates its resources.
+Its destructor releases them when the object goes out of scope, replacing the manual cleanup in `main`.
+This common C++ pattern is called RAII.
+To learn more about RAII, I recommend reading {raii-reference}.
+
+Each vertex now also stores a z coordinate and two texture coordinates.
+
+The colour `tint` varies across the triangle.
+A uniform is a shader input that stays constant throughout a draw call.
+Here we use one to control brightness.
+
+[source]
+----
+include::{raii-dir}/shaders.hpp[tag=brightness-shader]
+----
+
+Holding B halves each colour component.
+The pink corner goes from `(1.00, 0.22, 0.30)` to `(0.50, 0.11, 0.15)`.
+Alpha stays at 1 and the background stays unchanged.
+
+=== Setting a uniform from C++
+
+After linking, we look up the uniform by name once, before the render loop.
+
+[source,cpp]
+----
+include::{raii-dir}/main.cpp[tag=brightness-location,indent=0]
+----
+
+`glGetUniformLocation` returns −1 if the name is misspelled or the uniform is inactive.
+Our helper reports this as an error.
+
+[source,cpp]
+----
+include::{raii-dir}/main.cpp[tags=brightness-use;brightness-update,indent=0]
+----
+
+Inside the loop, `program.use()` selects the program to update.
+We send 0.5 while B is held and 1.0 otherwise.
+The `1f` in `glUniform1f` means one floating-point value.
+
+The value persists until we update it or relink the program.
+The VBO stays untouched.

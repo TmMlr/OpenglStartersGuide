@@ -13,7 +13,11 @@ Timon Müller
 :imagesdir: {docdir}/../images
 :source-highlighter: coderay
 :example-source: {docdir}/../../../../example/main.cpp
+:raii-dir: {docdir}/../../../../example/raii
+:raii-reference: https://en.cppreference.com/cpp/language/raii
 
 include::chapters/01-introduction.adoc[]
 
 include::chapters/02-buffers.adoc[]
+
+include::chapters/03-shaders.adoc[]

@@ -17,7 +17,7 @@
           mkdir -p "$out"
           doc=${./paper/src/main}/asciidoc/opengl.adoc
           flags=(--failure-level WARN -a reproducible
-                 -a example-source=${./example/main.cpp})
+                 -a example-source=${./example/main.cpp} -a raii-dir=${./example/raii})
           asciidoctor-pdf "''${flags[@]}" -o "$out/opengl.pdf" "$doc"
         '';
       });

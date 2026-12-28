@@ -9,3 +9,14 @@ target_compile_features(triangle PRIVATE cxx_std_17)
 target_link_libraries(triangle PRIVATE glfw OpenGL::GL)
 
 install(TARGETS triangle RUNTIME DESTINATION bin)
+
+add_executable(triangle-raii
+    raii/main.cpp
+    raii/window.cpp
+    raii/shader_program.cpp
+    raii/mesh.cpp
+)
+target_compile_features(triangle-raii PRIVATE cxx_std_17)
+target_compile_definitions(triangle-raii PRIVATE GL_GLEXT_PROTOTYPES)
+target_link_libraries(triangle-raii PRIVATE glfw OpenGL::GL)
+install(TARGETS triangle-raii RUNTIME DESTINATION bin)

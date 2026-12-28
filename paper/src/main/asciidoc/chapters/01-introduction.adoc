@@ -33,17 +33,21 @@ cmake --build build
 ----
 
 The `-S` option points CMake to the source code and `-B` selects the build folder.
-`--build` compiles the program.
+`--build` compiles both programs.
 The last line launches `triangle`, built from `example/main.cpp`.
 Hold Space to see the edges and press Escape to quit.
 
 === Choosing an example
 
-Run the same executable with `--rectangle` to draw two triangles sharing an edge.
+Without a flag, both programs draw a triangle.
+Use one flag per run to select another scene.
+The later chapters use `triangle-raii`, built from `example/raii/`.
 
 [listing]
 ----
 ./build/triangle --rectangle       # Two triangles forming a rectangle
+./build/triangle-raii              # A triangle with adjustable brightness
+./build/triangle-raii --rectangle  # A rectangle with the same controls
 ----
 
 After editing the code, repeat `cmake --build build` and run your example again.
