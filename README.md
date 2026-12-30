@@ -2,17 +2,17 @@
 
 [Illustrated PDF](opengl-preview.pdf) · [AsciiDoc source](paper/src/main/asciidoc/opengl.adoc)
 
-## Chapter 3 – Shaders and uniforms
+## Chapter 4 – Textures
 
 From the repository root, build and run this chapter on Linux.
 
 ```sh
 cmake -S example -B build
 cmake --build build
-./build/triangle-raii
+./build/triangle-raii --texture
 ```
 
-Hold B to dim the colours. Press Escape to quit.
+Hold F to smooth the checkerboard. Press Escape to quit.
 
 ## Chapter checkpoints
 
@@ -23,6 +23,7 @@ Each commit includes the guide, PDF and programs up to that chapter. To revisit 
 | `chapter-1` | [Introduction](paper/src/main/asciidoc/chapters/01-introduction.adoc) | `./build/triangle` | Hold Space for wireframe. |
 | `chapter-2` | [Vertex buffers and the VAO](paper/src/main/asciidoc/chapters/02-buffers.adoc) | `./build/triangle --rectangle` | Hold Space to see the shared edge. |
 | `chapter-3` | [Shaders and uniforms](paper/src/main/asciidoc/chapters/03-shaders.adoc) | `./build/triangle-raii` | Hold B to dim the colours. |
+| `chapter-4` | [Textures](paper/src/main/asciidoc/chapters/04-textures.adoc) | `./build/triangle-raii --texture` | Hold F to smooth the checkerboard. |
 
 ## Dependencies
 
@@ -37,7 +38,7 @@ You can also build both examples and the PDF directly with the flake.
 
 ```sh
 nix build
-./result/bin/triangle-raii
+./result/bin/triangle-raii --texture
 nix build .#paper -o result-paper
 ```
 
@@ -50,15 +51,17 @@ Start with [the single-file example](example/main.cpp) to follow the paper. Then
 ```sh
 ./build/triangle-raii
 ./build/triangle-raii --rectangle
+./build/triangle-raii --texture
 ```
 
-Hold **B** in any of these modes to halve the RGB values.
+Hold **B** in any of these modes to halve the RGB values. In `--texture` mode, hold **F** to switch from nearest to linear filtering. Release either key to restore the default. The checkerboard uses four texels defined in C++, so it needs no image files.
 
 In [example/raii](example/raii), each object acquires its resources in its constructor and releases them in its destructor. This is called Resource Acquisition Is Initialization (RAII).
 
 - [Glfw and Window](example/raii/window.cpp) manage GLFW, the window and its OpenGL context.
 - [ShaderProgram](example/raii/shader_program.cpp) compiles and links the [GLSL sources](example/raii/shaders.hpp).
 - [Mesh](example/raii/mesh.cpp) owns the VAO, VBO and optional EBO. Each vertex stores a 3D position, a colour and two texture coordinates.
+- [Texture2D](example/raii/texture.cpp) uploads the checkerboard, sets wrapping and filtering, and releases the texture when it goes out of scope.
 
 C++ destroys local objects in reverse order. In `run()`, the mesh and shader program release their resources while the window's context is still active, even if an exception interrupts the example.
 

@@ -28,4 +28,21 @@ void main() {
 }
 // end::brightness-shader[]
 )";
+
+inline constexpr char texturedFragment[] = R"(
+#version 330 core
+in vec3 tint;
+in vec2 uv;
+out vec4 pixel;
+uniform float brightness;
+uniform sampler2D checker;
+
+void main() {
+    // tag::texture-shader[]
+    vec2 tiled = uv * vec2(5.0, 3.0);
+    vec3 pattern = texture(checker, tiled).rgb;
+    pixel = vec4(pattern * tint * brightness, 1.0);
+    // end::texture-shader[]
+}
+)";
 } // namespace shaders

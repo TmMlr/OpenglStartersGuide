@@ -48,6 +48,7 @@ The later chapters use `triangle-raii`, built from `example/raii/`.
 ./build/triangle --rectangle       # Two triangles forming a rectangle
 ./build/triangle-raii              # A triangle with adjustable brightness
 ./build/triangle-raii --rectangle  # A rectangle with the same controls
+./build/triangle-raii --texture    # A rectangle with a checkerboard
 ----
 
 After editing the code, repeat `cmake --build build` and run your example again.

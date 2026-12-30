@@ -1,13 +1,22 @@
 #include "mesh.hpp"
 #include "shader_program.hpp"
 #include "shaders.hpp"
+#include "texture.hpp"
 #include "window.hpp"
 
 #include <exception>
 #include <iostream>
+#include <optional>
 #include <string_view>
 
 namespace {
+// tag::checker-pixels[]
+constexpr GLubyte pixels[] = {
+    255, 255, 255, 255,     80,  80,  80, 255,  // bottom row
+     80,  80,  80, 255,    255, 255, 255, 255   // top row
+};
+// end::checker-pixels[]
+
 Mesh makeShape(bool rectangle) {
     const Vertex bottomLeft  = {{-0.75f, -0.60f, 0.0f}, {1.00f, 0.22f, 0.30f}, {0, 0}};
     const Vertex bottomRight = {{ 0.75f, -0.60f, 0.0f}, {0.10f, 0.75f, 1.00f}, {1, 0}};
@@ -23,16 +32,28 @@ Mesh makeShape(bool rectangle) {
 }
 
 void run(std::string_view mode) {
-    const bool rectangle = mode == "--rectangle";
+    const bool textured = mode == "--texture";
+    const bool rectangle = textured || mode == "--rectangle";
     // Reverse destruction order keeps the context alive during GPU cleanup.
     Glfw glfw;
     const char* title = rectangle ? "Indexed rectangle" : "First triangle";
-    Window window(800, 600, title);
-    ShaderProgram program(shaders::vertex, shaders::fragment);
+    Window window(800, 600, textured ? "Textured rectangle" : title);
+    ShaderProgram program(shaders::vertex, textured ? shaders::texturedFragment
+                                                    : shaders::fragment);
     Mesh mesh = makeShape(rectangle);
     // tag::brightness-location[]
     const GLint location = program.uniformLocation("brightness");
     // end::brightness-location[]
+
+    std::optional<Texture2D> texture;
+    if (textured) {
+        texture.emplace(2, 2, pixels);
+        // tag::sampler[]
+        program.use();
+        texture->bind(0);
+        glUniform1i(program.uniformLocation("checker"), 0);
+        // end::sampler[]
+    }
 
     glClearColor(0.055f, 0.09f, 0.16f, 1.0f);
     while (!window.shouldClose()) {
@@ -41,6 +62,7 @@ void run(std::string_view mode) {
         glPolygonMode(GL_FRONT_AND_BACK, window.keyDown(GLFW_KEY_SPACE) ? GL_LINE : GL_FILL);
 
         glClear(GL_COLOR_BUFFER_BIT);
+        if (texture) texture->setLinearFiltering(window.keyDown(GLFW_KEY_F));
         // tag::brightness-use[]
         program.use();
         // end::brightness-use[]
@@ -56,8 +78,8 @@ void run(std::string_view mode) {
 
 int main(int argc, char** argv) {
     const std::string_view mode = argc > 1 ? argv[1] : "";
-    if (argc > 1 && (argc != 2 || mode != "--rectangle")) {
-        std::cerr << "Usage: triangle-raii [--rectangle]\n";
+    if (argc > 1 && (argc != 2 || (mode != "--rectangle" && mode != "--texture"))) {
+        std::cerr << "Usage: triangle-raii [--rectangle | --texture]\n";
         return 1;
     }
 

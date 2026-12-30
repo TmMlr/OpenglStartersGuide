@@ -21,3 +21,5 @@ include::chapters/01-introduction.adoc[]
 include::chapters/02-buffers.adoc[]
 
 include::chapters/03-shaders.adoc[]
+
+include::chapters/04-textures.adoc[]

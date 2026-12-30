@@ -1,0 +1,35 @@
+== Textures
+
+A texture is an image we can apply to a shape.
+Run `./build/triangle-raii --texture` to see a checkerboard over the rectangle's colour gradient.
+
+.The same four squares repeat across the rectangle.
+image::checker.png[Light and dark squares over a coloured rectangle,pdfwidth=44%]
+
+=== Placing the image
+
+Each vertex gets two texture coordinates.
+The first, u, tells us how far across the image to look.
+The second, v, tells us how far up.
+
+We assign `(0, 0)` to the bottom left and `(1, 1)` to the top right.
+OpenGL fills in the values between corners, so `uv` is `(0.5, 0.5)` at the centre.
+
+=== Repeating the pattern
+
+Our image is a two-by-two grid of white and grey squares.
+The fragment shader uses a uniform called `checker` to read it.
+
+[source]
+----
+include::{raii-dir}/shaders.hpp[tag=texture-shader,indent=0]
+----
+
+We set the texture to `GL_REPEAT` so OpenGL starts the image again at each whole number.
+For example, a u coordinate of 1.25 lands a quarter of the way across, just like 0.25.
+Multiplying `uv` by `(5, 3)` gives us five copies across and three up.
+
+The `texture` function looks up a colour in the image.
+Multiplying by white keeps the original colour, while multiplying by grey darkens it.
+
+Hold F to soften the edges between squares and release it to make them sharp again.
