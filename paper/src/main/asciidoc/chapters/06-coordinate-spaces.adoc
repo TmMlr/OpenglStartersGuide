@@ -1,0 +1,179 @@
+== Coordinate spaces
+
+Run `./build/triangle-raii --spaces`.
+The two triangles share the same vertices, yet one appears larger than the other.
+
+A coordinate space gives us an origin to measure from and axes to measure along.
+The same point can have different coordinates depending on where we measure from.
+
+=== Local space
+
+Imagine drawing a triangle on graph paper.
+Move or turn the paper and the grid moves with it.
+The gold corner stays at the same spot on that grid.
+
+This is local space, also called object space.
+Both triangles use the same local position for the gold corner, directly above the triangle's own origin.
+
+=== World space
+
+Place two copies of the drawing on a table.
+Imagine a second grid marked on the table itself.
+This grid stays fixed when we move either sheet.
+
+That shared grid represents world space.
+Slide one sheet to the right.
+Its gold corner moves on the table's grid, but stays at the same spot on the paper's grid.
+
+=== View space
+
+View space describes the scene from the camera's point of view.
+The camera is the origin.
+Positive x points right, positive y points up and the camera looks along the negative z-axis.
+
+.Side view of the triangles. Both gold corners are one unit above the camera.
+image::view-space.svg[Camera facing two triangle edges at distances of two and four units,pdfwidth=76%]
+
+The left triangle is two units ahead of the camera and the right one is four units ahead.
+If we turned the camera to the right, both triangles would shift left in our view.
+Their world positions would stay the same.
+
+<<<
+
+=== Projection and distance
+
+Projection determines how much of the picture each triangle fills.
+A perspective view widens with distance.
+The farther triangle fits into a wider part of the view, so it appears smaller.
+
+Hold O to switch to orthographic projection.
+The view now has the same width at every distance, so both triangles appear equally large.
+
+[cols="1,1",frame=none,grid=none]
+|===
+a|image::perspective.png[Perspective projection with a smaller right triangle,pdfwidth=100%]
+a|image::orthographic.png[Orthographic projection with equal triangles,pdfwidth=100%]
+^|Perspective ^|Orthographic
+|===
+
+=== Clip space
+
+Imagine the four edges of a picture frame.
+Add a near plane and a far plane to limit how close or distant an object can be.
+Clip space describes where a point lies relative to these six boundaries.
+
+Hold C to push the triangle through the left edge.
+The part inside the frame stays visible, even when a corner lies outside.
+Cutting the triangle at the boundary is called clipping.
+
+=== Normalised device coordinates
+
+Normalised device coordinates (NDC) locate a point on the grid from the introduction.
+The centre is `(0, 0)` and the edges are at −1 and +1 along each axis.
+The third coordinate, z, places a point between the near and far planes.
+
+=== Window space
+
+Window space measures positions in pixels from the bottom left.
+If we double the window's width, its centre is twice as many pixels from the left edge.
+On the normalised grid its x coordinate is still zero.
+
+<<<
+
+=== One camera for both triangles
+
+In `example/raii/spaces.cpp`, both triangles share the same view and projection matrices.
+
+[source,cpp]
+----
+include::{raii-dir}/spaces.cpp[tag=view,indent=0]
+----
+
+The camera sits two units along the positive z-axis.
+Using `-eye` shifts the scene two units back, placing the camera at the origin of view space.
+Since the camera stays still, we send `view` to the shader once before the loop.
+
+=== Choosing a projection
+
+[source,cpp]
+----
+include::{raii-dir}/spaces.cpp[tag=projection,indent=0]
+----
+
+`glm::ortho` sets the left, right, bottom and top edges.
+`glm::perspective` opens the view at a vertical angle of 90°.
+Both calls put the near and far planes one and five units ahead of the camera.
+
+[source,cpp]
+----
+include::{raii-dir}/spaces.cpp[tag=set-projection,indent=0]
+----
+
+Holding O selects the orthographic branch of `projectionFor`.
+Each frame, `window.aspectRatio()` supplies the current width-to-height ratio so resizing keeps the triangles in proportion.
+
+=== One model matrix per copy
+
+[source,cpp]
+----
+include::{raii-dir}/spaces.cpp[tag=draw-triangle,indent=0]
+----
+
+`drawTriangle` builds a model matrix from the supplied `offset` and sends it to the shader.
+Passing a different offset on the next call places a second copy of the mesh in the world.
+
+<<<
+
+=== Following a vertex through the shader
+
+In `shaders.hpp`, three lines take the gold corner from local space to clip space.
+
+[source]
+----
+include::{raii-dir}/shaders.hpp[tag=spaces-shader,indent=0]
+----
+
+`model` takes the local `position` into world space.
+`view` gives us `eye`, the position relative to the camera.
+`projection` sends the result to clip space as `gl_Position`.
+
+=== From clip space to pixels
+
+The fourth component of `gl_Position` is w.
+OpenGL clips the triangle where x, y or z falls outside the range −w to +w.
+It then divides x, y and z by w to get normalised device coordinates.
+
+In perspective, w grows with distance ahead of the camera.
+Dividing by a larger w brings the corners closer together on screen.
+In orthographic projection, w stays at 1.
+
+[source,cpp]
+----
+include::{raii-dir}/window.cpp[tag=window-viewport,indent=0]
+----
+
+In `window.cpp`, `glViewport` starts the drawing area at `(0, 0)`, the bottom left.
+The next two arguments stretch the grid across the full width and height of the framebuffer.
+
+=== Drawing the two triangles
+
+Before the render loop, we enable depth testing.
+
+[source,cpp]
+----
+include::{raii-dir}/spaces.cpp[tag=depth-test,indent=0]
+----
+
+Inside the loop, C moves the nearer triangle left and X makes the triangles overlap.
+
+[source,cpp]
+----
+include::{raii-dir}/spaces.cpp[tag=near-offset,indent=0]
+include::{raii-dir}/spaces.cpp[tag=move-near,indent=0]
+
+include::{raii-dir}/spaces.cpp[tag=draw-spaces,indent=0]
+----
+
+`glClear` resets the colour and depth buffers each frame.
+By default, a fragment replaces a pixel's colour and depth only if its depth is smaller than the stored value.
+Hold X and the nearer triangle stays in front even though we draw it first.

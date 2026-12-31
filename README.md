@@ -2,17 +2,17 @@
 
 [Illustrated PDF](opengl-preview.pdf) · [AsciiDoc source](paper/src/main/asciidoc/opengl.adoc)
 
-## Chapter 5 – Transformations
+## Chapter 6 – Coordinate spaces
 
 From the repository root, build and run this chapter on Linux.
 
 ```sh
 cmake -S example -B build
 cmake --build build
-./build/triangle-raii
+./build/triangle-raii --spaces
 ```
 
-Combine S, R and T to scale, rotate and translate. Press Escape to quit.
+Try O for orthographic projection, C for clipping and X for depth testing. Press Escape to quit.
 
 ## Chapter checkpoints
 
@@ -25,6 +25,7 @@ Each commit includes the guide, PDF and programs up to that chapter. To revisit 
 | `chapter-3` | [Shaders and uniforms](paper/src/main/asciidoc/chapters/03-shaders.adoc) | `./build/triangle-raii` | Hold B to dim the colours. |
 | `chapter-4` | [Textures](paper/src/main/asciidoc/chapters/04-textures.adoc) | `./build/triangle-raii --texture` | Hold F to smooth the checkerboard. |
 | `chapter-5` | [Transformations](paper/src/main/asciidoc/chapters/05-transformations.adoc) | `./build/triangle-raii` | Combine S, R and T to scale, rotate and translate. |
+| `chapter-6` | [Coordinate spaces](paper/src/main/asciidoc/chapters/06-coordinate-spaces.adoc) | `./build/triangle-raii --spaces` | Try O for orthographic projection, C for clipping and X for depth testing. |
 
 ## Dependencies
 
@@ -39,7 +40,7 @@ You can also build both examples and the PDF directly with the flake.
 
 ```sh
 nix build
-./result/bin/triangle-raii
+./result/bin/triangle-raii --spaces
 nix build .#paper -o result-paper
 ```
 
@@ -67,6 +68,18 @@ In [example/raii](example/raii), each object acquires its resources in its const
 - [Texture2D](example/raii/texture.cpp) uploads the checkerboard, sets wrapping and filtering, and releases the texture when it goes out of scope.
 
 C++ destroys local objects in reverse order. In `run()`, the mesh and shader program release their resources while the window's context is still active, even if an exception interrupts the example.
+
+## Explore coordinate spaces
+
+Run `./build/triangle-raii --spaces` or `./result/bin/triangle-raii --spaces` to draw the same mesh at two distances from a fixed camera. [The scene](example/raii/spaces.cpp) changes the model matrix between draws and shares the view and projection matrices.
+
+| Hold | What to look for |
+| --- | --- |
+| **O** | Orthographic projection makes both triangles appear equally large. Release it to restore perspective. |
+| **C** | The left triangle crosses the edge of the view. Only the part inside remains visible. |
+| **X** | The triangles overlap. The depth test keeps the nearer triangle in front. |
+
+**B**, **Space** and **Escape** still control brightness, wireframe and exit.
 
 ## Build the paper
 

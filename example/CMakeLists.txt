@@ -17,6 +17,7 @@ add_executable(triangle-raii
     raii/shader_program.cpp
     raii/mesh.cpp
     raii/texture.cpp
+    raii/spaces.cpp
 )
 target_compile_features(triangle-raii PRIVATE cxx_std_17)
 target_compile_definitions(triangle-raii PRIVATE GL_GLEXT_PROTOTYPES)

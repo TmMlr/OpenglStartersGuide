@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="334" viewBox="0 0 1040 334">
+  <title>Side view along the negative z-axis</title>
+  <!-- From camera (160,206) at 160 drawing units per world unit. -->
+  <path d="M160 206L800 46L800 262L160 206" fill="#eef3f8"/>
+  <path d="M160 206L480 46L480 262L160 206" fill="#dae6f3"/>
+  <path d="M160 206L480 46M160 206L800 46" stroke="#68849b" stroke-width="2.5" fill="none"/>
+  <path d="M160 206H986" stroke="#63788f" stroke-width="2.5" stroke-dasharray="9 6"/>
+  <path d="M990 206L970 196V216Z" fill="#63788f"/>
+  <path d="M480 46V262M800 46V262" stroke-width="7" stroke="#243c58"/>
+  <g stroke="#243c58" stroke-width="3" fill="#ffd926">
+    <circle cx="480" cy="46" r="11"/>
+    <circle cx="800" cy="46" r="11"/>
+  </g>
+  <g fill="#243c58">
+    <rect x="68" y="185" width="52" height="42" rx="6"/>
+    <path d="M125 196L154 182V230L125 216Z"/>
+  </g>
+  <g font-family="Noto Serif" font-size="26" text-anchor="middle" fill="#243c58">
+    <text x="110" y="165">Camera</text>
+    <text x="480" y="26">Left triangle</text>
+    <text x="800" y="26">Right triangle</text>
+    <text x="960" y="181">-z</text>
+    <text x="160" y="307">0</text>
+    <text x="480" y="307">2 units</text>
+    <text x="800" y="307">4 units</text>
+  </g>
+</svg>

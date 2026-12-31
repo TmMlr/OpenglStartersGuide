@@ -20,6 +20,7 @@ public:
 
     bool shouldClose() const;
     bool keyDown(int key) const;
+    float aspectRatio() const;
     void swapBuffers() const;
 
 private:

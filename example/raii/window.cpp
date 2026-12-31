@@ -24,8 +24,10 @@ Window::Window(int width, int height, const char* title) {
 
     glfwMakeContextCurrent(handle_);
     glfwSwapInterval(1);
+    // tag::window-viewport[]
     glfwGetFramebufferSize(handle_, &width, &height);
     glViewport(0, 0, width, height);
+    // end::window-viewport[]
     glfwSetFramebufferSizeCallback(handle_, [](GLFWwindow*, int w, int h) {
         glViewport(0, 0, w, h);
     });
@@ -41,6 +43,13 @@ bool Window::shouldClose() const {
 
 bool Window::keyDown(int key) const {
     return glfwGetKey(handle_, key) == GLFW_PRESS;
+}
+
+float Window::aspectRatio() const {
+    int width, height;
+    glfwGetFramebufferSize(handle_, &width, &height);
+    if (width == 0 || height == 0) return 1.0f; // Minimised window
+    return static_cast<float>(width) / height;
 }
 
 void Window::swapBuffers() const {

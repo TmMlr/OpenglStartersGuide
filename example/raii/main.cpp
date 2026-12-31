@@ -1,6 +1,7 @@
 #include "mesh.hpp"
 #include "shader_program.hpp"
 #include "shaders.hpp"
+#include "spaces.hpp"
 #include "texture.hpp"
 #include "transform.hpp"
 #include "window.hpp"
@@ -40,10 +41,18 @@ void run(std::string_view mode) {
     // Reverse destruction order keeps the context alive during GPU cleanup.
     Glfw glfw;
     const char* title = rectangle ? "Indexed rectangle" : "First triangle";
-    Window window(800, 600, textured ? "Textured rectangle" : title);
+    if (textured) title = "Textured rectangle";
+    if (mode == "--spaces") title = "Coordinate spaces";
+    Window window(800, 600, title);
+    Mesh mesh = makeShape(rectangle);
+    glClearColor(0.055f, 0.09f, 0.16f, 1.0f);
+    if (mode == "--spaces") {
+        runSpaces(window, mesh);
+        return;
+    }
+
     ShaderProgram program(shaders::vertex, textured ? shaders::texturedFragment
                                                     : shaders::fragment);
-    Mesh mesh = makeShape(rectangle);
     // tag::brightness-location[]
     const GLint location = program.uniformLocation("brightness");
     // end::brightness-location[]
@@ -59,7 +68,6 @@ void run(std::string_view mode) {
         // end::sampler[]
     }
 
-    glClearColor(0.055f, 0.09f, 0.16f, 1.0f);
     while (!window.shouldClose()) {
         glfwPollEvents();
         if (window.keyDown(GLFW_KEY_ESCAPE)) break;
@@ -92,8 +100,9 @@ void run(std::string_view mode) {
 
 int main(int argc, char** argv) {
     const std::string_view mode = argc > 1 ? argv[1] : "";
-    if (argc > 1 && (argc != 2 || (mode != "--rectangle" && mode != "--texture"))) {
-        std::cerr << "Usage: triangle-raii [--rectangle | --texture]\n";
+    const bool known = mode == "--rectangle" || mode == "--texture" || mode == "--spaces";
+    if (argc > 1 && (argc != 2 || !known)) {
+        std::cerr << "Usage: triangle-raii [--rectangle | --texture | --spaces]\n";
         return 1;
     }
 

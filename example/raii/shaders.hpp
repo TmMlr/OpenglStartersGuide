@@ -19,6 +19,26 @@ void main() {
 // end::transform-shader[]
 )";
 
+inline constexpr char spacesVertex[] = R"(
+#version 330 core
+layout(location = 0) in vec3 position;
+layout(location = 1) in vec3 colour;
+out vec3 tint;
+
+uniform mat4 model;
+uniform mat4 view;
+uniform mat4 projection;
+
+void main() {
+    // tag::spaces-shader[]
+    vec4 world = model * vec4(position, 1.0);
+    vec4 eye = view * world;
+    gl_Position = projection * eye;
+    // end::spaces-shader[]
+    tint = colour;
+}
+)";
+
 inline constexpr char fragment[] = R"(
 // tag::brightness-shader[]
 #version 330 core

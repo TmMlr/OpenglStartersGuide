@@ -25,3 +25,5 @@ include::chapters/03-shaders.adoc[]
 include::chapters/04-textures.adoc[]
 
 include::chapters/05-transformations.adoc[]
+
+include::chapters/06-coordinate-spaces.adoc[]

@@ -49,6 +49,7 @@ The later chapters use `triangle-raii`, built from `example/raii/`.
 ./build/triangle-raii              # A triangle you can move and rotate
 ./build/triangle-raii --rectangle  # A rectangle with the same controls
 ./build/triangle-raii --texture    # A rectangle with a checkerboard
+./build/triangle-raii --spaces     # Two triangles at different distances
 ----
 
 After editing the code, repeat `cmake --build build` and run your example again.
