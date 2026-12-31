@@ -20,7 +20,7 @@ On Debian or Ubuntu without Nix, install the dependencies once with
 
 [listing]
 ----
-sudo apt install build-essential cmake libglfw3-dev libgl-dev
+sudo apt install build-essential cmake libglfw3-dev libgl-dev libglm-dev
 ----
 
 Then run these commands from the same folder.
@@ -46,7 +46,7 @@ The later chapters use `triangle-raii`, built from `example/raii/`.
 [listing]
 ----
 ./build/triangle --rectangle       # Two triangles forming a rectangle
-./build/triangle-raii              # A triangle with adjustable brightness
+./build/triangle-raii              # A triangle you can move and rotate
 ./build/triangle-raii --rectangle  # A rectangle with the same controls
 ./build/triangle-raii --texture    # A rectangle with a checkerboard
 ----

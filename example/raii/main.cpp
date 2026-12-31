@@ -2,7 +2,10 @@
 #include "shader_program.hpp"
 #include "shaders.hpp"
 #include "texture.hpp"
+#include "transform.hpp"
 #include "window.hpp"
+
+#include <glm/gtc/type_ptr.hpp>
 
 #include <exception>
 #include <iostream>
@@ -44,6 +47,7 @@ void run(std::string_view mode) {
     // tag::brightness-location[]
     const GLint location = program.uniformLocation("brightness");
     // end::brightness-location[]
+    const GLint transformLocation = program.uniformLocation("transform");
 
     std::optional<Texture2D> texture;
     if (textured) {
@@ -63,9 +67,19 @@ void run(std::string_view mode) {
 
         glClear(GL_COLOR_BUFFER_BIT);
         if (texture) texture->setLinearFiltering(window.keyDown(GLFW_KEY_F));
+
+        Transform shape;
+        if (window.keyDown(GLFW_KEY_S)) shape.factor = 0.5f;
+        if (window.keyDown(GLFW_KEY_R)) shape.degrees = 90.0f;
+        if (window.keyDown(GLFW_KEY_T)) shape.offset.x = 0.25f;
+
+        // tag::transform-update[]
         // tag::brightness-use[]
         program.use();
         // end::brightness-use[]
+        const glm::mat4 matrix = shape.matrix();
+        glUniformMatrix4fv(transformLocation, 1, GL_FALSE, glm::value_ptr(matrix));
+        // end::transform-update[]
         // tag::brightness-update[]
         const float brightness = window.keyDown(GLFW_KEY_B) ? 0.5f : 1.0f;
         glUniform1f(location, brightness);

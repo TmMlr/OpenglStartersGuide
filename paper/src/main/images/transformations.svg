@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="250" viewBox="0 0 1040 250">
+  <title>Scale, rotate and translate the triangle in normalised device coordinates</title>
+  <!-- Each 240 by 180 viewport maps (x, y) to (120 + 120x, 90 - 90y). -->
+  <g fill="#f7f9fc" stroke="#93a5b7" stroke-width="2">
+    <rect x="4" y="46" width="240" height="180"/>
+    <rect x="268" y="46" width="240" height="180"/>
+    <rect x="532" y="46" width="240" height="180"/>
+    <rect x="796" y="46" width="240" height="180"/>
+  </g>
+  <g font-family="Noto Serif" font-size="24" fill="#243c58" text-anchor="middle">
+    <text x="124" y="30">Original</text>
+    <text x="388" y="30">S</text>
+    <text x="652" y="30">S + R</text>
+    <text x="916" y="30">S + R + T</text>
+  </g>
+  <path d="M4 136H244 M124 46V226 M268 136H508 M388 46V226 M532 136H772 M652 46V226 M796 136H1036 M916 46V226" stroke="#a1b3c5" stroke-width="2" fill="none"/>
+  <g stroke="#243c58" stroke-linejoin="round" stroke-width="3" fill="#dae6f3">
+    <path d="M34 190 L214 190 L124 68.5 Z"/>
+    <path d="M343 163 L433 163 L388 102.25 Z"/>
+    <path d="M688 169.75 L688 102.25 L607 136 Z"/>
+    <path d="M982 169.75 L982 102.25 L901 136 Z"/>
+  </g>
+  <g fill="#ffd926" stroke="#243c58" stroke-width="2.5">
+    <circle cx="124" cy="68.5" r="8"/>
+    <circle cx="388" cy="102.25" r="8"/>
+    <circle cx="607" cy="136" r="8"/>
+    <circle cx="901" cy="136" r="8"/>
+  </g>
+</svg>

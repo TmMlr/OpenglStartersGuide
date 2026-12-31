@@ -1,0 +1,88 @@
+== Transformations
+
+Run `./build/triangle-raii` and hold S to shrink the triangle.
+Keep holding S and add R to turn it, then T to move it to the right.
+Release the keys to reset the triangle.
+
+.Follow the gold corner as each transformation takes effect.
+image::transformations.svg[The original triangle shrinks by half, turns a quarter turn to the left and moves right,pdfwidth=100%]
+
+=== Positions and vectors
+
+A displacement vector gives a distance and a direction.
+Hold T alone to add `(0.25, 0, 0)` to each position.
+The gold corner moves from `(0, 0.75, 0)` to `(0.25, 0.75, 0)`.
+Shifting every vertex by the same vector is called translation.
+
+Scaling by 0.5 brings each corner halfway towards the origin.
+Holding R rotates the triangle 90 degrees anticlockwise around the z-axis, which points out of the page.
+
+=== Multiplying a matrix by a vector
+
+A matrix is a grid of numbers.
+We use four rows and four columns to transform a position written as `(x, y, z, 1)`.
+Each row calculates one component of the result.
+
+.Moving a point 0.25 units to the right
+[listing]
+----
+[ 1  0  0  0.25 ]     [ x ]     [ x + 0.25 ]
+[ 0  1  0  0    ]  ×  [ y ]  =  [ y        ]
+[ 0  0  1  0    ]     [ z ]     [ z        ]
+[ 0  0  0  1    ]     [ 1 ]     [ 1        ]
+----
+
+Multiply matching entries in the first row and the column vector, then add the products.
+The row `(1, 0, 0, 0.25)` gives us `1 × x + 0 × y + 0 × z + 0.25 × 1`, or simply `x + 0.25`.
+
+The final 1 lets the matrix add the translation.
+For a direction we put 0 in that last place, so translating the object leaves the direction unchanged.
+
+The same rule works for two matrices.
+To get the entry in row 2, column 3 of the result, multiply matching entries in row 2 of the first matrix and column 3 of the second, then add them up.
+
+<<<
+
+=== Combining transformations
+
+Matrix multiplication combines several transformations into one.
+In `transform.hpp` we build the matrices with *GLM*, the OpenGL Mathematics library for C++.
+
+[source,cpp]
+----
+include::{raii-dir}/transform.hpp[tag=transform-matrix,indent=0]
+----
+
+The identity matrix leaves positions unchanged.
+We start each operation with it.
+`glm::radians` converts our angle to radians for `glm::rotate`.
+
+=== Why order matters
+
+Read `move * turn * scale` from right to left.
+The matrix closest to the position acts first.
+With all three keys held, the gold corner starts at `(0, 0.75)`.
+Scaling takes it to `(0, 0.375)`, rotation to `(-0.375, 0)` and translation to `(-0.125, 0)`.
+
+Moving right by 0.25 before scaling by half would also halve the shift to 0.125.
+Scaling first keeps the full shift of 0.25.
+
+=== Sending the matrix to the vertex shader
+
+We look up the `transform` uniform once, just as we did for brightness.
+Each frame, we build a matrix from the keys held and send it to the active program.
+
+[source,cpp]
+----
+include::{raii-dir}/main.cpp[tag=transform-update,indent=0]
+----
+
+`glm::value_ptr` supplies the 16 numbers in the order OpenGL expects.
+
+[source]
+----
+include::{raii-dir}/shaders.hpp[tag=transform-shader]
+----
+
+The vertex shader applies the same matrix to each position.
+The VBO stays unchanged.

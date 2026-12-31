@@ -2,17 +2,17 @@
 
 [Illustrated PDF](opengl-preview.pdf) · [AsciiDoc source](paper/src/main/asciidoc/opengl.adoc)
 
-## Chapter 4 – Textures
+## Chapter 5 – Transformations
 
 From the repository root, build and run this chapter on Linux.
 
 ```sh
 cmake -S example -B build
 cmake --build build
-./build/triangle-raii --texture
+./build/triangle-raii
 ```
 
-Hold F to smooth the checkerboard. Press Escape to quit.
+Combine S, R and T to scale, rotate and translate. Press Escape to quit.
 
 ## Chapter checkpoints
 
@@ -24,21 +24,22 @@ Each commit includes the guide, PDF and programs up to that chapter. To revisit 
 | `chapter-2` | [Vertex buffers and the VAO](paper/src/main/asciidoc/chapters/02-buffers.adoc) | `./build/triangle --rectangle` | Hold Space to see the shared edge. |
 | `chapter-3` | [Shaders and uniforms](paper/src/main/asciidoc/chapters/03-shaders.adoc) | `./build/triangle-raii` | Hold B to dim the colours. |
 | `chapter-4` | [Textures](paper/src/main/asciidoc/chapters/04-textures.adoc) | `./build/triangle-raii --texture` | Hold F to smooth the checkerboard. |
+| `chapter-5` | [Transformations](paper/src/main/asciidoc/chapters/05-transformations.adoc) | `./build/triangle-raii` | Combine S, R and T to scale, rotate and translate. |
 
 ## Dependencies
 
-Use a Linux desktop with OpenGL 3.3 core support, CMake 3.16+, a C++17 compiler and GLFW 3.3+.
-The example uses Linux OpenGL headers and direct linking. On Debian or Ubuntu, install the development packages with `sudo apt install build-essential cmake libglfw3-dev libgl-dev`.
+Use a Linux desktop with OpenGL 3.3 core support, CMake 3.16+, a C++17 compiler, GLFW 3.3+ and GLM.
+The example uses Linux OpenGL headers and direct linking. On Debian or Ubuntu, install the development packages with `sudo apt install build-essential cmake libglfw3-dev libgl-dev libglm-dev`.
 
 ## Nix on Linux
 
-Run `nix develop` from the repository root to get the C++ toolchain, CMake, GLFW, OpenGL development files, Asciidoctor PDF, CodeRay and a JDK. The flake pins Nixpkgs for x86-64 and ARM64 Linux. With flakes disabled, `nix-shell` uses your local Nixpkgs.
+Run `nix develop` from the repository root to get the C++ toolchain, CMake, GLFW, GLM, OpenGL development files, Asciidoctor PDF, CodeRay and a JDK. The flake pins Nixpkgs for x86-64 and ARM64 Linux. With flakes disabled, `nix-shell` uses your local Nixpkgs.
 
 You can also build both examples and the PDF directly with the flake.
 
 ```sh
 nix build
-./result/bin/triangle-raii --texture
+./result/bin/triangle-raii
 nix build .#paper -o result-paper
 ```
 
@@ -55,6 +56,8 @@ Start with [the single-file example](example/main.cpp) to follow the paper. Then
 ```
 
 Hold **B** in any of these modes to halve the RGB values. In `--texture` mode, hold **F** to switch from nearest to linear filtering. Release either key to restore the default. The checkerboard uses four texels defined in C++, so it needs no image files.
+
+In the three modes above, hold **S** to scale the shape to half size, **R** to rotate it 90 degrees anticlockwise and **T** to move it 0.25 units to the right. Combine the keys in any order. [Transform](example/raii/transform.hpp) uses GLM to apply scaling first, rotation second and translation last. Release the keys to reset the shape.
 
 In [example/raii](example/raii), each object acquires its resources in its constructor and releases them in its destructor. This is called Resource Acquisition Is Initialization (RAII).
 

@@ -8,12 +8,15 @@ layout(location = 1) in vec3 colour;
 layout(location = 2) in vec2 texCoord;
 out vec3 tint;
 out vec2 uv;
+// tag::transform-shader[]
+uniform mat4 transform;
 
 void main() {
-    gl_Position = vec4(position, 1.0);
+    gl_Position = transform * vec4(position, 1.0);
     tint = colour;
     uv = texCoord;
 }
+// end::transform-shader[]
 )";
 
 inline constexpr char fragment[] = R"(
