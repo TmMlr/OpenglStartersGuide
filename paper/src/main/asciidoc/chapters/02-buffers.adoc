@@ -20,7 +20,7 @@ Each channel ranges from 0 to 1.
 === Uploading the data
 
 A buffer is a block of memory managed by OpenGL.
-We use a vertex buffer object (VBO) to store the numbers and a vertex array object (VAO) to describe how to read them.
+We use a vertex buffer object (VBO) to store the numbers and a vertex array object (VAO) to describe how to read them{nbsp}<<ref-triangle>>.
 
 [source,cpp]
 ----
@@ -34,14 +34,14 @@ Here, `glBindBuffer` selects our VBO as the destination for `glBufferData`.
 
 Each `float` takes four bytes, so `sizeof(vertices)` gives us 60 bytes.
 `glBufferData` copies all 60 bytes into the VBO.
-`GL_STATIC_DRAW` tells the driver we expect to upload the data once and reuse it across many frames.
+`GL_STATIC_DRAW` tells the driver we expect to upload the data once and reuse it across many frames{nbsp}<<ref-buffer-data>>.
 
 <<<
 
 === Mapping vertex data to shader inputs
 
 Position and colour are shader inputs called attributes.
-Each `glVertexAttribPointer` call records the selected VBO and the layout of one attribute in the VAO.
+Each `glVertexAttribPointer` call records the selected VBO and the layout of one attribute in the VAO{nbsp}<<ref-attributes>>.
 
 [source,cpp]
 ----
@@ -71,7 +71,7 @@ Colour skips the first two floats and starts at byte 8.
 
 Run `./build/triangle --rectangle` to draw two triangles sharing an edge.
 The VBO now holds four corners, numbered counterclockwise from the bottom left.
-An element buffer object (EBO) stores the order in which to use them.
+An element buffer object (EBO) stores the order in which to use them{nbsp}<<ref-triangle>>.
 
 [source,cpp]
 ----
@@ -81,4 +81,5 @@ include::{example-source}[tag=indices,indent=0]
 
 The VAO remembers the bound EBO.
 The first triangle uses corners `0, 1, 2` and the second uses `0, 2, 3`.
-Hold Space to see their shared diagonal from corner 0 to corner 2.
+Hold Space to see the shared diagonal from corner 0 to corner 2.
+The program uses `glPolygonMode` to draw just the edges{nbsp}<<ref-polygon-mode>>.

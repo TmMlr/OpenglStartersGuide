@@ -1,15 +1,15 @@
 == Introduction
 
 OpenGL (Open Graphics Library) defines commands for drawing 2D and 3D graphics.
-The graphics driver translates them into instructions for the graphics processor (GPU).
+The graphics driver translates them into instructions for the graphics processor (GPU){nbsp}<<ref-opengl>>.
 Turning data into an image is called rendering.
 
 === Tools and libraries
 
 The examples use C++17 and OpenGL 3.3.
-*GLFW* opens a window and creates an OpenGL context, which stores drawing settings such as the background colour.
+*GLFW* opens a window and creates an OpenGL context, which stores drawing settings such as the background colour{nbsp}<<ref-glfw>>.
 
-On *Windows*, a loader such as *GLAD* finds OpenGL functions.
+On *Windows*, a loader such as *GLAD* finds OpenGL functions{nbsp}<<ref-creating-window>>.
 This project uses *Linux* and links directly to the system OpenGL library.
 
 === Build and run the first triangle
@@ -23,7 +23,7 @@ On Debian or Ubuntu without Nix, install the dependencies once with
 sudo apt install build-essential cmake libglfw3-dev libgl-dev libglm-dev
 ----
 
-Then run these commands from the same folder.
+From the same folder, build both programs with CMake{nbsp}<<ref-cmake>> and run the triangle.
 
 [listing]
 ----
@@ -32,8 +32,6 @@ cmake --build build
 ./build/triangle
 ----
 
-The `-S` option points CMake to the source code and `-B` selects the build folder.
-`--build` compiles both programs.
 The last line launches `triangle`, built from `example/main.cpp`.
 Hold Space to see the edges and press Escape to quit.
 
@@ -50,6 +48,7 @@ The later chapters use `triangle-raii`, built from `example/raii/`.
 ./build/triangle-raii --rectangle  # A rectangle with the same controls
 ./build/triangle-raii --texture    # A rectangle with a checkerboard
 ./build/triangle-raii --spaces     # Two triangles at different distances
+./build/triangle-raii --camera     # Move through the same scene
 ----
 
 After editing the code, repeat `cmake --build build` and run your example again.
@@ -61,16 +60,15 @@ After editing the code, repeat `cmake --build build` and run your example again.
 A vertex is a point that helps define a shape.
 In `main.cpp`, each row of `vertices` gives one corner's position (x, y) and colour (red, green, blue).
 
-The rendering pipeline turns vertices into an image.
+The rendering pipeline turns vertices into an image{nbsp}<<ref-triangle>>.
 Shaders are small GPU programs written in OpenGL Shading Language (GLSL).
-This guide focuses only on vertex and fragment shaders.
+We focus on vertex and fragment shaders.
 
 [.text-center]
 [small]#Vertex data → Vertex shader → Geometry shader (optional) → Rasterisation → Fragment shader → Framebuffer#
 
 The vertex shader places each corner.
-The optional geometry shader works on whole shapes and can split one triangle into several.
-We skip it here.
+The optional geometry shader works on whole shapes and can split one triangle into several{nbsp}<<ref-geometry>>.
 Rasterisation finds the pixels the triangle covers.
 The fragment shader supplies their colours and the framebuffer stores the image.
 
@@ -93,7 +91,7 @@ OpenGL interpolates the colours. Halfway along the base, pink and blue contribut
 
 === From coordinates to pixels
 
-`glViewport` sets the drawing area, here the whole window.
+`glViewport` sets the drawing area, here the whole window{nbsp}<<ref-window>>.
 In an 800 × 600 viewport, the centre is at `(400, 300)` pixels from the bottom left.
 The gold corner is at `(400, 525)`.
 

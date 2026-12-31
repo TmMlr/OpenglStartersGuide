@@ -13,6 +13,7 @@ install(TARGETS triangle RUNTIME DESTINATION bin)
 
 add_executable(triangle-raii
     raii/main.cpp
+    raii/camera.cpp
     raii/window.cpp
     raii/shader_program.cpp
     raii/mesh.cpp

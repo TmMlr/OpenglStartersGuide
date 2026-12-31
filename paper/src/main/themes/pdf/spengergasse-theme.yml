@@ -78,6 +78,12 @@ link:
   font_color: $brand_link_color
 list:
   indent: $base_font_size * 1.5
+  item_spacing: 4
+# Bibliography entries already have a number.
+ulist:
+  marker:
+    square:
+      content: ''
 header:
   height: 0.75in
   line_height: 1

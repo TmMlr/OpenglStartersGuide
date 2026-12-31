@@ -12,7 +12,7 @@ image::transformations.svg[The original triangle shrinks by half, turns a quarte
 A displacement vector gives a distance and a direction.
 Hold T alone to add `(0.25, 0, 0)` to each position.
 The gold corner moves from `(0, 0.75, 0)` to `(0.25, 0.75, 0)`.
-Shifting every vertex by the same vector is called translation.
+Shifting every vertex by the same vector is called translation{nbsp}<<ref-transformations>>.
 
 Scaling by 0.5 brings each corner halfway towards the origin.
 Holding R rotates the triangle 90 degrees anticlockwise around the z-axis, which points out of the page.
@@ -36,7 +36,7 @@ Multiply matching entries in the first row and the column vector, then add the p
 The row `(1, 0, 0, 0.25)` gives us `1 × x + 0 × y + 0 × z + 0.25 × 1`, or simply `x + 0.25`.
 
 The final 1 lets the matrix add the translation.
-For a direction we put 0 in that last place, so translating the object leaves the direction unchanged.
+For a direction we put 0 in that last place, so translating the object leaves the direction unchanged{nbsp}<<ref-transformations>>.
 
 The same rule works for two matrices.
 To get the entry in row 2, column 3 of the result, multiply matching entries in row 2 of the first matrix and column 3 of the second, then add them up.
@@ -46,7 +46,7 @@ To get the entry in row 2, column 3 of the result, multiply matching entries in 
 === Combining transformations
 
 Matrix multiplication combines several transformations into one.
-In `transform.hpp` we build the matrices with *GLM*, the OpenGL Mathematics library for C++.
+In `transform.hpp` we build the matrices with *GLM*, the OpenGL Mathematics library for C++{nbsp}<<ref-glm>>.
 
 [source,cpp]
 ----
@@ -60,7 +60,7 @@ We start each operation with it.
 === Why order matters
 
 Read `move * turn * scale` from right to left.
-The matrix closest to the position acts first.
+The matrix closest to the position acts first{nbsp}<<ref-transformations>>.
 With all three keys held, the gold corner starts at `(0, 0.75)`.
 Scaling takes it to `(0, 0.375)`, rotation to `(-0.375, 0)` and translation to `(-0.125, 0)`.
 
@@ -70,7 +70,7 @@ Scaling first keeps the full shift of 0.25.
 === Sending the matrix to the vertex shader
 
 We look up the `transform` uniform once, just as we did for brightness.
-Each frame, we build a matrix from the keys held and send it to the active program.
+Each frame, we build a matrix from the keys held and send it to the active program{nbsp}<<ref-uniform>>.
 
 [source,cpp]
 ----

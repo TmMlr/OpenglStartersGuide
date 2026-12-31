@@ -1,0 +1,164 @@
+== Camera and view space
+
+Run `./build/triangle-raii --camera` and briefly hold A to move left.
+Both triangles shift right on screen, but the nearer one shifts farther.
+This effect is called parallax.
+
+[cols="1,1",frame=none,grid=none]
+|===
+a|image::perspective.png[The two triangles at the starting position,pdfwidth=90%]
+a|image::camera-left.png[The nearer triangle has shifted farther to the right,pdfwidth=90%]
+^|Starting view ^|After moving the camera left
+|===
+
+Use W and S to move forward and back, A and D to move sideways.
+Drag with the left mouse button to look around, scroll to zoom and press R to reset.
+
+=== Placing the camera
+
+In `example/raii/camera.hpp`, the camera starts at the same position as in `--spaces`.
+Two angles set its direction and the field of view sets how much we see{nbsp}<<ref-camera>>.
+
+[source,cpp]
+----
+include::{raii-dir}/camera.hpp[tag=camera-start,indent=0]
+----
+
+A translation was enough for our fixed camera.
+To turn as well, we use `glm::lookAt` in `camera.cpp` to build the view matrix{nbsp}<<ref-glm>>.
+
+[source,cpp]
+----
+include::{raii-dir}/camera.cpp[tag=camera-view]
+----
+
+Starting at `position`, we follow `forward()` one unit to find the point we look at, `target`.
+The third argument, `worldUp`, points up the y-axis and keeps the horizon level.
+
+In view space the camera is always at the origin looking down the negative z-axis.
+Turn right and the triangles shift left on screen while staying fixed in the world.
+
+<<<
+
+=== Turning with the mouse
+
+Turning your head changes where you look while your feet stay still.
+Yaw turns the camera left or right and pitch tilts it up or down.
+At zero degrees on both axes we face the negative z-axis.
+
+While you hold the left mouse button, `glfwGetCursorPos` reads the cursor position{nbsp}<<ref-input>>.
+`Window::mouseDrag` saves the first position so the view stays still until you move the mouse.
+
+[source,cpp]
+----
+include::{raii-dir}/window.cpp[tag=camera-drag,indent=0]
+----
+
+Each frame, `Camera::turn` converts the change in cursor position into angles.
+
+[source,cpp]
+----
+include::{raii-dir}/camera.cpp[tag=camera-turn]
+----
+
+Dragging right increases yaw.
+Cursor y increases downwards, so we subtract the vertical movement to look up when dragging up.
+`sensitivity` sets how far we turn.
+
+We limit pitch to 89° in either direction{nbsp}<<ref-camera>>.
+At 90° we would look along the vertical axis and the camera would lose its sense of right and left.
+
+=== Finding the forward direction
+
+To find our target we turn the angles into a unit vector, a direction of length one.
+
+[source,cpp]
+----
+include::{raii-dir}/camera.cpp[tag=camera-forward]
+----
+
+We convert yaw (`y`) and pitch (`p`) to radians for sine and cosine.
+Yaw sets the direction along the ground.
+As we look up, more of the vector points upwards, so `cos(p)` shortens both horizontal components.
+
+<<<
+
+=== Moving relative to the camera
+
+Press R, turn right a little and hold W.
+You move where you are looking, even flying upwards if you look up.
+A and D move you sideways without turning.
+
+In `spaces.cpp`, a pressed key counts as 1 and a released key as 0.
+Subtracting opposite keys gives a direction of −1, 0 or 1.
+
+[source,cpp]
+----
+include::{raii-dir}/spaces.cpp[tag=camera-keys,indent=0]
+----
+
+`Camera::move` combines these inputs with the camera's forward and right directions.
+
+[source,cpp]
+----
+include::{raii-dir}/camera.cpp[tag=camera-move]
+----
+
+The cross product gives a vector perpendicular to both inputs.
+Crossing forward with up points right.
+Reversing the order would point left.
+`glm::normalize` gives the result a length of one.
+
+The dot product of a vector with itself gives its squared length.
+If the keys cancel out or none are pressed, we stop because a zero vector has no direction to normalise.
+
+Holding W and D adds two directions, giving a longer diagonal vector.
+Normalising it keeps diagonal and forward speeds equal.
+
+=== Keeping a steady speed
+
+Moving a fixed distance per frame would make the camera faster on a faster computer.
+Instead we measure the time between frames, called delta time{nbsp}<<ref-camera>>.
+
+[source,cpp]
+----
+include::{raii-dir}/spaces.cpp[tag=camera-time,indent=0]
+----
+
+`glfwGetTime()` measures seconds.
+Multiplying speed by elapsed time keeps us moving at 1.5 units per second.
+We cap each step at 0.1 seconds to prevent jumps after a pause.
+
+<<<
+
+=== Zooming and moving forward
+
+Press R and move forward briefly with W.
+Reset, then scroll up until the near triangle looks the same size.
+Compare the far triangle in both views.
+
+[cols="1,1",frame=none,grid=none]
+|===
+a|image::camera-forward.png[View after moving closer to both triangles,pdfwidth=80%]
+a|image::camera-zoom.png[View from the original position with a narrower field of view,pdfwidth=80%]
+^|Moving forward ^|Zooming in
+|===
+
+Moving forward makes the near triangle grow faster than the far one.
+Scrolling up narrows the vertical field of view from 90° to 30° and enlarges both by the same factor{nbsp}<<ref-camera>>.
+
+[source,cpp]
+----
+include::{raii-dir}/camera.cpp[tag=camera-zoom]
+----
+
+=== Updating the view each frame
+
+[source,cpp]
+----
+include::{raii-dir}/spaces.cpp[tag=camera-upload,indent=0]
+----
+
+We send both matrices to the shader once per frame.
+Moving changes the view matrix and zooming changes the projection matrix.
+Press R to reset both. The vertex data stays the same.

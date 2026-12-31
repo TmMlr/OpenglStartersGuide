@@ -10,11 +10,11 @@ include::{example-source}[tag=vertex]
 GLSL syntax is very similar to C.
 Execution starts in `main`.
 Braces group statements and semicolons end assignments.
-`#version 330 core` selects GLSL 3.30 for OpenGL 3.3.
+`#version 330 core` selects GLSL 3.30 for OpenGL 3.3{nbsp}<<ref-glsl>>.
 
 Above `main`, `in` declares inputs and `out` declares outputs.
 `layout` connects each input to its location in the VAO.
-A `vec2` holds two numbers and a `vec3` holds three.
+A `vec2` holds two numbers and a `vec3` holds three{nbsp}<<ref-shaders>>.
 
 A missing semicolon causes a compile error.
 If the two shaders declare different types for `tint`, linking can fail.
@@ -33,7 +33,7 @@ Here, dividing by 1 leaves x and y unchanged.
 === Rasterisation and colour interpolation
 
 OpenGL assembles the triangle and determines which pixels it covers.
-This step, called rasterisation, produces fragments, each a potential update to a pixel.
+This step, called rasterisation, produces fragments, each a potential update to a pixel{nbsp}<<ref-triangle>>.
 
 [source]
 ----
@@ -73,12 +73,12 @@ include::{example-source}[tag=draw,indent=0]
 `glClear` fills the colour buffer with the background colour.
 `glUseProgram` selects the shaders and `glBindVertexArray` selects the vertex layout.
 
-For the triangle, `glDrawArrays` reads three consecutive vertices starting at vertex 0.
+For the triangle, `glDrawArrays` reads three consecutive vertices starting at vertex 0{nbsp}<<ref-arrays>>.
 For the rectangle, `glDrawElements` reads six indices from the EBO.
-`GL_UNSIGNED_INT` matches the type of the indices, and `nullptr` starts at byte 0.
+`GL_UNSIGNED_INT` matches the type of the indices, and `nullptr` starts at byte 0{nbsp}<<ref-elements>>.
 Both shapes use the same shaders.
 
-`glfwSwapBuffers` displays the completed frame.
+`glfwSwapBuffers` displays the completed frame{nbsp}<<ref-window>>.
 
 I recommend using https://docs.gl/[docs.gl] to look up the OpenGL functions in this guide.
 Search for a function such as `glDrawArrays` to see its parameters and possible errors.
@@ -93,13 +93,13 @@ Release B to restore its colours.
 In `example/raii`, `Mesh` owns the buffers and `ShaderProgram` owns the linked program.
 Each object's constructor creates its resources.
 Its destructor releases them when the object goes out of scope, replacing the manual cleanup in `main`.
-This common C++ pattern is called RAII.
+This common C++ pattern is called RAII{nbsp}<<ref-raii>>.
 To learn more about RAII, I recommend reading {raii-reference}.
 
 Each vertex now also stores a z coordinate and two texture coordinates.
 
 The colour `tint` varies across the triangle.
-A uniform is a shader input that stays constant throughout a draw call.
+A uniform is a shader input that stays constant throughout a draw call{nbsp}<<ref-shaders>>.
 Here we use one to control brightness.
 
 [source]
@@ -130,7 +130,7 @@ include::{raii-dir}/main.cpp[tags=brightness-use;brightness-update,indent=0]
 
 Inside the loop, `program.use()` selects the program to update.
 We send 0.5 while B is held and 1.0 otherwise.
-The `1f` in `glUniform1f` means one floating-point value.
+The `1f` in `glUniform1f` means one floating-point value{nbsp}<<ref-uniform>>.
 
 The value persists until we update it or relink the program.
 The VBO stays untouched.

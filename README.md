@@ -2,17 +2,17 @@
 
 [Illustrated PDF](opengl-preview.pdf) · [AsciiDoc source](paper/src/main/asciidoc/opengl.adoc)
 
-## Chapter 6 – Coordinate spaces
+## Chapter 7 – Camera and view space
 
 From the repository root, build and run this chapter on Linux.
 
 ```sh
 cmake -S example -B build
 cmake --build build
-./build/triangle-raii --spaces
+./build/triangle-raii --camera
 ```
 
-Try O for orthographic projection, C for clipping and X for depth testing. Press Escape to quit.
+Move with WASD, drag with the left mouse button to look around, scroll to zoom and press R to reset. Press Escape to quit.
 
 ## Chapter checkpoints
 
@@ -26,6 +26,7 @@ Each commit includes the guide, PDF and programs up to that chapter. To revisit 
 | `chapter-4` | [Textures](paper/src/main/asciidoc/chapters/04-textures.adoc) | `./build/triangle-raii --texture` | Hold F to smooth the checkerboard. |
 | `chapter-5` | [Transformations](paper/src/main/asciidoc/chapters/05-transformations.adoc) | `./build/triangle-raii` | Combine S, R and T to scale, rotate and translate. |
 | `chapter-6` | [Coordinate spaces](paper/src/main/asciidoc/chapters/06-coordinate-spaces.adoc) | `./build/triangle-raii --spaces` | Try O for orthographic projection, C for clipping and X for depth testing. |
+| `chapter-7` | [Camera and view space](paper/src/main/asciidoc/chapters/07-camera.adoc) | `./build/triangle-raii --camera` | Move with WASD, drag with the left mouse button to look around, scroll to zoom and press R to reset. |
 
 ## Dependencies
 
@@ -40,7 +41,7 @@ You can also build both examples and the PDF directly with the flake.
 
 ```sh
 nix build
-./result/bin/triangle-raii --spaces
+./result/bin/triangle-raii --camera
 nix build .#paper -o result-paper
 ```
 
@@ -80,6 +81,20 @@ Run `./build/triangle-raii --spaces` or `./result/bin/triangle-raii --spaces` to
 | **X** | The triangles overlap. The depth test keeps the nearer triangle in front. |
 
 **B**, **Space** and **Escape** still control brightness, wireframe and exit.
+
+## Camera and view space
+
+Run `./build/triangle-raii --camera` or `./result/bin/triangle-raii --camera` to explore the two triangles from `--spaces` with a [movable camera](example/raii/camera.cpp).
+
+| Control | Effect |
+| --- | --- |
+| W / S | Move forward or backward along the viewing direction. Look up and press W to fly upwards. |
+| A / D | Move left or right while facing the same direction. |
+| Left mouse button + drag | Look around. |
+| Scroll wheel | Zoom by changing the vertical field of view. |
+| R | Reset the position, viewing direction and zoom. |
+
+Hold B to dim the colours or Space to see the edges. Press Escape to quit. The O, C and X comparisons are specific to `--spaces`.
 
 ## Build the paper
 

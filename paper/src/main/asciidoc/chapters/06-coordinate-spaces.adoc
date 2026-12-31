@@ -4,7 +4,7 @@ Run `./build/triangle-raii --spaces`.
 The two triangles share the same vertices, yet one appears larger than the other.
 
 A coordinate space gives us an origin to measure from and axes to measure along.
-The same point can have different coordinates depending on where we measure from.
+The same point can have different coordinates depending on where we measure from{nbsp}<<ref-spaces>>.
 
 === Local space
 
@@ -44,7 +44,7 @@ Their world positions would stay the same.
 
 Projection determines how much of the picture each triangle fills.
 A perspective view widens with distance.
-The farther triangle fits into a wider part of the view, so it appears smaller.
+The farther triangle fits into a wider part of the view, so it appears smaller{nbsp}<<ref-spaces>>.
 
 Hold O to switch to orthographic projection.
 The view now has the same width at every distance, so both triangles appear equally large.
@@ -135,7 +135,7 @@ include::{raii-dir}/shaders.hpp[tag=spaces-shader,indent=0]
 
 `model` takes the local `position` into world space.
 `view` gives us `eye`, the position relative to the camera.
-`projection` sends the result to clip space as `gl_Position`.
+`projection` sends the result to clip space as `gl_Position`{nbsp}<<ref-spaces>>.
 
 === From clip space to pixels
 
@@ -175,5 +175,5 @@ include::{raii-dir}/spaces.cpp[tag=draw-spaces,indent=0]
 ----
 
 `glClear` resets the colour and depth buffers each frame.
-By default, a fragment replaces a pixel's colour and depth only if its depth is smaller than the stored value.
+By default, a fragment replaces a pixel's colour and depth only if its depth is smaller than the stored value{nbsp}<<ref-depth>>.
 Hold X and the nearer triangle stays in front even though we draw it first.

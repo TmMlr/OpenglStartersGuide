@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <stdexcept>
+#include <utility>
 
 Glfw::Glfw() {
     glfwSetErrorCallback([](int, const char* message) {
@@ -31,6 +32,11 @@ Window::Window(int width, int height, const char* title) {
     glfwSetFramebufferSizeCallback(handle_, [](GLFWwindow*, int w, int h) {
         glViewport(0, 0, w, h);
     });
+    glfwSetWindowUserPointer(handle_, this);
+    glfwSetScrollCallback(handle_, [](GLFWwindow* handle, double, double y) {
+        auto* window = static_cast<Window*>(glfwGetWindowUserPointer(handle));
+        window->scroll_ += static_cast<float>(y);
+    });
 }
 
 Window::~Window() {
@@ -50,6 +56,28 @@ float Window::aspectRatio() const {
     glfwGetFramebufferSize(handle_, &width, &height);
     if (width == 0 || height == 0) return 1.0f; // Minimised window
     return static_cast<float>(width) / height;
+}
+
+glm::vec2 Window::mouseDrag() {
+    if (glfwGetMouseButton(handle_, GLFW_MOUSE_BUTTON_LEFT) != GLFW_PRESS) {
+        dragging_ = false;
+        return glm::vec2(0.0f);
+    }
+
+    glm::dvec2 cursor;
+    glfwGetCursorPos(handle_, &cursor.x, &cursor.y);
+    // The first sample of a new drag establishes its starting point.
+    // tag::camera-drag[]
+    if (!dragging_) lastCursor_ = cursor;
+    dragging_ = true;
+    const glm::dvec2 delta = cursor - lastCursor_;
+    lastCursor_ = cursor;
+    return glm::vec2(delta);
+    // end::camera-drag[]
+}
+
+float Window::takeScroll() {
+    return std::exchange(scroll_, 0.0f);
 }
 
 void Window::swapBuffers() const {

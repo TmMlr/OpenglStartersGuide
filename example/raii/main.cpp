@@ -43,11 +43,12 @@ void run(std::string_view mode) {
     const char* title = rectangle ? "Indexed rectangle" : "First triangle";
     if (textured) title = "Textured rectangle";
     if (mode == "--spaces") title = "Coordinate spaces";
+    if (mode == "--camera") title = "Camera | WASD move, drag to look, scroll to zoom, R reset";
     Window window(800, 600, title);
     Mesh mesh = makeShape(rectangle);
     glClearColor(0.055f, 0.09f, 0.16f, 1.0f);
-    if (mode == "--spaces") {
-        runSpaces(window, mesh);
+    if (mode == "--spaces" || mode == "--camera") {
+        runSpaces(window, mesh, mode == "--camera");
         return;
     }
 
@@ -100,9 +101,10 @@ void run(std::string_view mode) {
 
 int main(int argc, char** argv) {
     const std::string_view mode = argc > 1 ? argv[1] : "";
-    const bool known = mode == "--rectangle" || mode == "--texture" || mode == "--spaces";
+    const bool known = mode == "--rectangle" || mode == "--texture" ||
+                       mode == "--spaces" || mode == "--camera";
     if (argc > 1 && (argc != 2 || !known)) {
-        std::cerr << "Usage: triangle-raii [--rectangle | --texture | --spaces]\n";
+        std::cerr << "Usage: triangle-raii [--rectangle | --texture | --spaces | --camera]\n";
         return 1;
     }
 

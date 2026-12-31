@@ -27,3 +27,34 @@ include::chapters/04-textures.adoc[]
 include::chapters/05-transformations.adoc[]
 
 include::chapters/06-coordinate-spaces.adoc[]
+
+include::chapters/07-camera.adoc[]
+
+:sectnums!:
+
+[bibliography]
+== References
+
+* [[[ref-opengl,1]]] Joey de Vries. https://learnopengl.com/Getting-started/OpenGL
+* [[[ref-glfw,2]]] https://www.glfw.org/docs/latest/quick_guide.html
+* [[[ref-creating-window,3]]] Joey de Vries. https://learnopengl.com/Getting-started/Creating-a-window
+* [[[ref-cmake,4]]] https://cmake.org/cmake/help/latest/manual/cmake.1.html
+* [[[ref-triangle,5]]] Joey de Vries. https://learnopengl.com/Getting-started/Hello-Triangle
+* [[[ref-geometry,6]]] Joey de Vries. https://learnopengl.com/Advanced-OpenGL/Geometry-Shader
+* [[[ref-window,7]]] Joey de Vries. https://learnopengl.com/Getting-started/Hello-Window
+* [[[ref-buffer-data,8]]] https://docs.gl/gl3/glBufferData
+* [[[ref-attributes,9]]] https://docs.gl/gl3/glVertexAttribPointer
+* [[[ref-polygon-mode,10]]] https://docs.gl/gl3/glPolygonMode
+* [[[ref-glsl,11]]] https://registry.khronos.org/OpenGL/specs/gl/GLSLangSpec.3.30.pdf
+* [[[ref-shaders,12]]] Joey de Vries. https://learnopengl.com/Getting-started/Shaders
+* [[[ref-arrays,13]]] https://docs.gl/gl3/glDrawArrays
+* [[[ref-elements,14]]] https://docs.gl/gl3/glDrawElements
+* [[[ref-raii,15]]] {raii-reference}
+* [[[ref-uniform,16]]] https://docs.gl/gl3/glUniform
+* [[[ref-textures,17]]] Joey de Vries. https://learnopengl.com/Getting-started/Textures
+* [[[ref-transformations,18]]] Joey de Vries. https://learnopengl.com/Getting-started/Transformations
+* [[[ref-glm,19]]] https://glm.g-truc.net/0.9.9/api/a00668.html
+* [[[ref-spaces,20]]] Joey de Vries. https://learnopengl.com/Getting-started/Coordinate-Systems
+* [[[ref-depth,21]]] Joey de Vries. https://learnopengl.com/Advanced-OpenGL/Depth-testing
+* [[[ref-camera,22]]] Joey de Vries. https://learnopengl.com/Getting-started/Camera
+* [[[ref-input,23]]] https://www.glfw.org/docs/latest/input_guide.html

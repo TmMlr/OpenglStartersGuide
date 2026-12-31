@@ -3,4 +3,4 @@
 class Window;
 class Mesh;
 
-void runSpaces(const Window& window, const Mesh& triangle);
+void runSpaces(Window& window, const Mesh& triangle, bool movable);
