@@ -1,6 +1,6 @@
 # A Starter's Guide to OpenGL
 
-[Read the paper (PDF)](opengl-preview.pdf) · [View the AsciiDoc source](paper/src/main/asciidoc/opengl.adoc)
+[Read the paper (PDF)](SJ2627.5EHIF.Mueller.Timon.OpenGL.pdf) · [View the AsciiDoc source](paper/src/main/asciidoc/opengl.adoc)
 
 Follow the guide from drawing your first triangle to moving a camera through a 3D scene. The examples start in [main.cpp](example/main.cpp) and continue in [example/raii](example/raii/).
 
@@ -39,6 +39,9 @@ After editing the C++ code, run `cmake --build build` again.
 
 ## Rebuild the paper
 
-The PDF includes code snippets directly from the examples. With Nix, run `nix build .#paper -o result-paper` and open `result-paper/opengl.pdf`.
+Both builds produce `SJ2627.5EHIF.Mueller.Timon.OpenGL.pdf` with code snippets from the examples.
 
-With a JDK and Maven Central access, run `(cd paper && ./mvnw)` and open `paper/target/asciidoc/pdf/opengl.pdf`.
+| Build | Command | Output folder |
+| --- | --- | --- |
+| Nix | `nix build .#paper -o result-paper` | `result-paper/` (read-only) |
+| Maven with a JDK and Maven Central access | `(cd paper && ./mvnw)` | `paper/target/asciidoc/pdf/` |
